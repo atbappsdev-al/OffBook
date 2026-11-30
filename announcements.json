@@ -1,13 +1,24 @@
 {
   "schema_version": 1,
-  "id": "2026-08-01-generic-fallback",
-  "title": "🎭 **OffBook** has news",
-  "message": "There's something new in the app — open the Home screen to take a look.",
+  "id": "2026-11-30-ai-outage",
+  "title": "⚠️ **AI script import** is temporarily unavailable",
+  "message": "We're sorting out an account problem with our AI provider, so script import and camera scanning are working without AI for now.\n\n- Imports and scans **still work**, using your phone's built-in text reading. Layout may be rougher, so give your lines a quick check\n- Everything else is __unaffected__: your scripts, rehearsals and progress all stay on your device\n\nSorry for the hassle. We'll have it back as soon as we can 🎭",
   "platforms": ["android", "ios"],
-  "expires_at": "2026-08-01T00:00:00Z",
+  "cta_action": "dismiss_only",
+  "cta_text": "",
+  "expires_at": "2026-12-14T00:00:00Z",
   "priority": "normal",
 
   "announcements": [
+    {
+      "id": "2026-11-30-ai-outage-all",
+      "platforms": ["android", "ios"],
+      "title": "⚠️ **AI script import** is temporarily unavailable",
+      "message": "We're sorting out an account problem with our AI provider, so script import and camera scanning are working without AI for now.\n\n- Imports and scans **still work**, using your phone's built-in text reading. Layout may be rougher, so give your lines a quick check\n- Everything else is __unaffected__: your scripts, rehearsals and progress all stay on your device\n\nSorry for the hassle. We'll have it back as soon as we can 🎭",
+      "cta_action": "dismiss_only",
+      "cta_text": "",
+      "expires_at": "2026-12-14T00:00:00Z"
+    },
     {
       "id": "2026-11-ios-190-planner-pro-updated",
       "platforms": ["ios"],
