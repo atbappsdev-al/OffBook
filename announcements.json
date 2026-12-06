@@ -1,24 +1,26 @@
 {
   "schema_version": 1,
-  "id": "2026-11-30-ai-outage",
-  "title": "⚠️ **AI script import** is temporarily unavailable",
-  "message": "We're sorting out an account problem with our AI provider, so script import and camera scanning are working without AI for now.\n\n- Imports and scans **still work**, using your phone's built-in text reading. Layout may be rougher, so give your lines a quick check\n- Everything else is __unaffected__: your scripts, rehearsals and progress all stay on your device\n\nSorry for the hassle. We'll have it back as soon as we can 🎭",
+  "id": "2026-12-06-ai-back-update",
+  "title": "✅ **AI script import is back**",
+  "message": "Update OffBook to get AI script import and camera scanning working again.\n\nYour scripts and progress are safe: updating keeps everything on your device 🎭",
   "platforms": ["android", "ios"],
-  "cta_action": "dismiss_only",
-  "cta_text": "",
-  "expires_at": "2026-12-14T00:00:00Z",
+  "cta_action": "url",
+  "cta_text": "Get the update",
+  "cta_url": "https://atbappsdev-al.github.io/OffBook/download.html",
+  "expires_at": "2026-12-31T00:00:00Z",
   "priority": "normal",
 
   "announcements": [
     {
-      "id": "2026-11-30-ai-outage-all",
+      "id": "2026-12-06-ai-back-android-update",
       "platforms": ["android"],
       "max_app_version": 40,
-      "title": "⚠️ **AI script import** is temporarily unavailable",
-      "message": "We're sorting out an account problem with our AI provider, so script import and camera scanning are working without AI for now.\n\n- Imports and scans **still work**, using your phone's built-in text reading. Layout may be rougher, so give your lines a quick check\n- Everything else is __unaffected__: your scripts, rehearsals and progress all stay on your device\n\nSorry for the hassle. We'll have it back as soon as we can 🎭",
-      "cta_action": "dismiss_only",
-      "cta_text": "",
-      "expires_at": "2026-12-14T00:00:00Z"
+      "title": "✅ **AI script import is back**",
+      "message": "Update OffBook to get AI script import and camera scanning working again.\n\nYour scripts and progress are safe: updating keeps everything on your device 🎭",
+      "cta_action": "url",
+      "cta_text": "Update on Google Play",
+      "cta_url": "https://play.google.com/store/apps/details?id=com.abdev.offbook",
+      "expires_at": "2026-12-31T00:00:00Z"
     },
     {
       "id": "2026-12-01-ai-back-ios-update",
