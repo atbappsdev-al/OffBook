@@ -12,13 +12,14 @@
 
   "announcements": [
     {
-      "id": "2026-12-08-ai-android-fix-coming",
+      "id": "2026-12-09-ai-back-android-update-1173",
       "platforms": ["android"],
       "max_app_version": 41,
-      "title": "🔧 **AI script import on Android**",
-      "message": "We found a problem stopping AI import and camera scanning from working on Android, even after the last update. A fix is on its way.\n\n- Imports and scans **still work** in the meantime, using your phone's built-in text reading\n- Your scripts and progress are __unaffected__\n\nSorry for the hassle 🎭",
-      "cta_action": "dismiss_only",
-      "cta_text": "",
+      "title": "✅ **AI script import is back**",
+      "message": "Update OffBook to get AI script import and camera scanning working again.\n\nYour scripts and progress are safe: updating keeps everything on your device 🎭",
+      "cta_action": "url",
+      "cta_text": "Update on Google Play",
+      "cta_url": "https://play.google.com/store/apps/details?id=com.abdev.offbook",
       "expires_at": "2026-12-31T00:00:00Z"
     },
     {
