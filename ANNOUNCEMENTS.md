@@ -24,6 +24,7 @@ https://atbappsdev-al.github.io/OffBook/announcements.json
 - [Text formatting (markup)](#text-formatting-markup)
 - [Splitting the audience](#splitting-the-audience)
 - [Targeting free vs Pro (the announcements array)](#targeting-free-vs-pro-the-announcements-array)
+- [Pointing at a setting](#pointing-at-a-setting)
 - [Not currently possible](#not-currently-possible)
 - [Retiring an announcement](#retiring-an-announcement)
 - [Traps worth remembering](#traps-worth-remembering)
@@ -99,9 +100,10 @@ The document is a single JSON object — **one announcement at a time**.
 | `platforms` | No | `["android"]`, `["ios"]`, both, or omit/empty for all. Case-insensitive |
 | `min_app_version` | No | Inclusive lower build-number bound. **Platform-local — see [Splitting](#splitting-the-audience)** |
 | `max_app_version` | No | Inclusive upper build-number bound. Same caveat |
-| `cta_action` | No | `"share"`, `"url"` or `"paywall"`; anything else → no button. See below |
+| `cta_action` | No | `"share"`, `"url"`, `"paywall"` or `"setting"`; anything else → no button. See below |
 | `cta_text` | No | Button label. **Blank or missing = no button, regardless of `cta_action`** |
 | `cta_url` | No | Required when `cta_action` is `"url"`; missing → no button. Not used by the other actions |
+| `cta_setting` | No | Required when `cta_action` is `"setting"`: which Settings row to open. One of the ids in [Pointing at a setting](#pointing-at-a-setting); missing or unknown → no button |
 | `share_text` | No | Overrides the share-sheet body when `cta_action` is `"share"`. Omit to use the built-in app copy |
 | `expires_at` | No | ISO-8601 UTC. Hidden once the device clock reaches it. Omit = never expires |
 | `priority` | No | **Parsed but completely unused.** Reserved. Setting it does nothing |
@@ -118,12 +120,15 @@ Unknown fields are ignored by both apps, so adding notes-style keys is harmless
 | `"url"` | Opens `cta_url` in the browser |
 | `"share"` | Opens the system share sheet (`share_text`, or the built-in app copy) |
 | `"paywall"` | Opens the **in-app Pro paywall** — for offer/upsell announcements. Needs only `cta_text`, no URL |
+| `"setting"` | Opens **app Settings**, scrolls to the row named by `cta_setting` and pulses it twice. See [Pointing at a setting](#pointing-at-a-setting) |
 
 The button degrades to "no button" (dismiss-only) rather than erroring, whenever:
 
 - `cta_action` is missing, empty, or an unrecognised value, **or**
 - `cta_text` is blank or missing, **or**
-- `cta_action` is `"url"` but `cta_url` is blank or missing.
+- `cta_action` is `"url"` but `cta_url` is blank or missing, **or**
+- `cta_action` is `"setting"` but `cta_setting` is missing or not an id the
+  build knows.
 
 This is why the current live document shows no button — its `cta_text` is `""`.
 
@@ -317,6 +322,89 @@ Every platform × audience combination you care about should appear exactly once
 
 ---
 
+## Pointing at a setting
+
+For "did you know you can…" announcements: the button takes the user straight
+to the right switch instead of describing where it is.
+
+```json
+{
+  "id": "2026-12-20-reminders-tip",
+  "platforms": ["android", "ios"],
+  "audience": "pro",
+  "title": "⏰ Never miss a rehearsal",
+  "message": "Turn on a **daily reminder** and OffBook will nudge you to run your lines.",
+  "cta_action": "setting",
+  "cta_text": "Show me",
+  "cta_setting": "reminder",
+  "expires_at": "2027-01-20T00:00:00Z"
+}
+```
+
+Tapping **Show me** dismisses the banner (as every CTA does), opens app
+Settings, scrolls that row to the middle of the screen and pulses it twice in
+the brand purple (about 1.4 seconds). With Reduce Motion (iOS) or animations
+off (Android) the row is still scrolled to and holds a still tint for the same
+time instead of pulsing. Screen-reader focus moves to the row on both.
+
+### Setting ids
+
+Platform-neutral names, so **one id works on both apps**. They are a shared
+contract (`SettingTarget` on both platforms, pinned by a test on each): ids
+are only ever added, never renamed.
+
+| `cta_setting` | Row |
+|---|---|
+| `theme` | Appearance ▸ Theme |
+| `app_icon` | Appearance ▸ App icon — **Pro only**, see below |
+| `keep_screen_on` | Keep screen on |
+| `read_stage_directions` | Read stage directions (the app-wide default) |
+| `read_scene_headings` | Read scene headings (the app-wide default) |
+| `audio_cue` | Audio cue on your line (the app-wide default) |
+| `skip_ahead` | Skip-ahead prompt (iOS: Offer to skip ahead) |
+| `cue_sound` | Cue sound (Android: the ringtone picker) |
+| `cue_volume` | Cue volume |
+| `narrator_voice` | Narrator voice |
+| `character_voice` | Default character voice |
+| `listening_mic_start` | Listening Mode ▸ Microphone start |
+| `listening_strictness` | Listening Mode ▸ Match strictness |
+| `listening_auto_advance` | Listening Mode ▸ Auto-advance delay |
+| `planner` | Rehearsal Planner (the app-wide switch) |
+| `reminder` | Daily rehearsal reminder — Pro only to switch on, but visible to everyone |
+| `restore_purchases` | Restore Purchases — **free users only**, see below |
+| `replay_tours` | Replay Feature Tours |
+| `reset_announcement` | Reset Announcement Banner |
+| `about` | About OffBook |
+| `whats_new` | What's New |
+
+Deliberately missing: Android's **Support** row and iOS's **Unlock OffBook
+Pro** row, because the other app has no matching row (`"paywall"` already
+covers the second). Production-only settings (display mode, delete) aren't
+targetable either: the button always opens **app** Settings, not a
+production's.
+
+### Rules that matter
+
+- **Rows that a user doesn't have.** `app_icon` is hidden for free users and
+  `restore_purchases` is hidden once Pro is owned. A user who taps through to a
+  row they don't have lands in Settings with nothing highlighted, which is
+  harmless but pointless. Pair those two with `"audience": "pro"` and
+  `"audience": "free"` respectively.
+- **An unknown id means no button, not "open Settings anyway".** It fails
+  closed like an unknown `audience`. A typo such as `"reminders"` gives a
+  banner with only Dismiss, so check the id against the table.
+- **Older builds show no button.** Builds from before `"setting"` existed treat
+  it as an unknown action. The banner still shows, but with Dismiss only. The
+  first builds that understand it are the next releases after **Android
+  1.17.3 (42)** and **iOS 1.9.2 (17)**. Until those are out, either accept that
+  older builds get no button, or put the setting announcement in the
+  `announcements` array, one entry per platform with `min_app_version` set to
+  the first supporting build, and keep the top level as a generic fallback.
+  Confirm the actual build numbers once they ship: they're `versionCode`
+  (Android) and `CFBundleVersion` (iOS), as usual.
+
+---
+
 ## Not currently possible
 
 Documented here so it's clear what needs code, not just a JSON edit.
@@ -387,8 +475,9 @@ place.
 - [ ] Valid JSON (`jq .` passes)
 - [ ] `title` non-blank; `\n` escaped properly in `message`
 - [ ] Every `**` and `__` is paired **within its own line**
-- [ ] If there's a button: `cta_text` non-blank, and `cta_url` set when
-      `cta_action` is `"url"`
+- [ ] If there's a button: `cta_text` non-blank, `cta_url` set when
+      `cta_action` is `"url"`, and `cta_setting` one of the
+      [setting ids](#setting-ids) when `cta_action` is `"setting"`
 - [ ] `expires_at` in the **future** and in valid ISO-8601 (or omitted)
 - [ ] Version bounds only used alongside a single-platform `platforms`
 - [ ] Read the rendered text once more — no unintended asterisks, no italics assumed
@@ -443,6 +532,9 @@ an immediate re-fetch instead of waiting out the 6-hour window.
 | `announce/AnnouncementManager.kt` | Cache, 6-hour window, dismissal, exposes the banner |
 | `util/AnnouncementMarkup.kt` | Markup tokenizer |
 | `ui/widget/AnnouncementBannerView.kt` | The banner UI |
+| `announce/SettingTarget.kt` | The `cta_setting` id list |
+| `ui/settings/SettingPreferenceKey.kt` | Each id → its preference row |
+| `ui/settings/SettingHighlight.kt` | Scroll to the row and pulse it (used by `SettingsFragment`) |
 
 **iOS** (`OffBookiOS` repo)
 
@@ -453,8 +545,10 @@ an immediate re-fetch instead of waiting out the 6-hour window.
 | `OffBookKit/Sources/OffBookKit/Announcements/AnnouncementDecision.swift` | Pure show/hide gates |
 | `OffBookKit/Sources/OffBookKit/Announcements/AnnouncementMarkup.swift` | Markup tokenizer |
 | `OffBook/Components/AnnouncementBanner.swift` | The banner UI |
+| `OffBookKit/Sources/OffBookKit/Announcements/SettingTarget.swift` | The `cta_setting` id list |
+| `OffBook/Features/Settings/SettingsView.swift` | `settingRow` tags each row; `pointAtHighlight` scrolls and pulses |
 
-The parsers, decision logic and markup tokenizers are **deliberate 1:1 twins** with
+The parsers, decision logic, markup tokenizers and setting ids are **deliberate 1:1 twins** with
 byte-identical test fixtures. If you change the schema, change both — and update this
 file.
 
