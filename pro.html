@@ -56,22 +56,6 @@
       <div class="wrap" style="max-width: 900px;">
 
         <!--
-          Shown only while pricing.json has sale_active true and an end date that
-          hasn't passed — the same switch that drives the in-app badge.
-
-          The wording stops at "on offer" and points at the store on purpose. The
-          app can say more because it checks the visitor's own storefront price
-          against their currency's baseline; a web page knows neither, so naming a
-          discount here would promise one to visitors whose store isn't giving it.
-        -->
-        <div class="sale-banner" data-sale-banner="pricing.json" role="status">
-          <span class="tag">Limited-time offer</span>
-          <span class="sale-text">OffBook Pro is on offer — normally
-            <span data-baseline-price="GBP">£4.99</span>. Your store shows today's price.</span>
-          <span class="countdown"></span>
-        </div>
-
-        <!--
           Both cards mirror the in-app paywall's own feature list — the Android
           `bottom_sheet_paywall.xml` rows and the identical `features` array in
           iOS `PaywallSheet.swift`. Keep them in step: a visitor who reads this
@@ -118,8 +102,8 @@
 
           <div class="plan featured reveal d1">
             <div class="tier">Pro · one-off unlock</div>
-            <div class="amount"><span data-baseline-price="GBP">£4.99</span> <small>once</small></div>
-            <p class="terms">Full price. Your store shows the price in your own currency — and any offer running today.</p>
+            <div class="amount">£4.99 <small>once</small></div>
+            <p class="terms">UK price. Your app store shows the price in your own currency.</p>
             <ul>
               <li><strong style="color: var(--white); font-weight: 500;">Rehearsal Planner:</strong> a daily plan paced to your opening night, with Needs work</li>
               <li><strong style="color: var(--white); font-weight: 500;">Confidence scoring</strong> on every run</li>
@@ -201,7 +185,7 @@
 
         <details class="reveal">
           <summary>Why does the price look different from the one on this page?</summary>
-          <p>The store decides the price you pay: it's converted to your local currency, follows the store's own price tiers, and may be discounted while an offer is running. The figure above is the regular price, published for reference.</p>
+          <p>The store decides the price you pay. It's converted to your local currency, including any local taxes, and the store adjusts it from time to time as exchange rates change. The figure above is the UK price. If you've been given a promo code, enter it on the Pro screen in the app to see your discounted price.</p>
         </details>
       </div>
     </section>

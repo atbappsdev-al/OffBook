@@ -4,7 +4,7 @@ This repo is two things at once:
 
 1. **The OffBook website**, served from GitHub Pages at
    `https://atbappsdev-al.github.io/OffBook/`.
-2. **Live config the apps read at runtime** — `announcements.json`, `pricing.json`
+2. **Live config the apps read at runtime** — `announcements.json`
    and `endpoints.json`, each documented in its own guide.
 
 > **This repo is public.** Everything in it is world-readable.
@@ -92,50 +92,15 @@ Two things to know before you spend money on it:
 
 ---
 
-## What `pro.html` takes from `pricing.json`
+## Prices on `pro.html`
 
-The Pro page fetches `pricing.json` — the very same file the in-app paywall reads — so
-the site and the app can't drift apart. Two things come from it:
+There is no sale banner and no remote price file. Both apps show the store's own
+price, in the user's own currency, and discounts run only through promo codes
+([PROMOCODES.md](PROMOCODES.md) for Android; App Store offer codes on iOS).
 
-- **The quoted regular price**, from `baseline_prices`. Any element with
-  `data-baseline-price` gets filled in. The page prefers the visitor's **own**
-  currency — chosen from the region in their browser locale, and used only when
-  `baseline_prices` actually publishes that currency — so an Australian reader is
-  quoted A$ rather than sterling. The code in the attribute is the fallback for
-  everyone else: an unmapped region, a currency with no published baseline, or a
-  browser that reports no region at all. Add a market to `baseline_prices` and this
-  page starts quoting it; the mapping of region to currency lives in `initPricing`
-  in `assets/site.js`.
-- **The Limited-time offer banner**, shown only while `sale_active` is `true`,
-  `sale_starts_at` has arrived, and `sale_ends_at` hasn't passed. Over 48 hours out it
-  prints "Offer ends 14 August 2026" in the reader's own locale; inside 48 hours it
-  counts down live, and it removes itself the moment the deadline passes, with no
-  reload.
-
-Both dates are handled exactly as PRICING.md specifies: absent, `null` or `""` means
-unbounded on that side; a value without an explicit UTC offset, or one that isn't a
-usable instant, suppresses the banner rather than being ignored. Same reasoning as the
-apps — "absent" already means *unbounded*, so a typo must close the banner, not open it.
-
-**`sale_starts_at` matters more here than in the apps.** They also require the visitor's
-own store price to be below baseline, so a window that opens early still shows no badge
-— the price gate catches it. This page knows neither price nor storefront, so the start
-date is the only thing standing between a promotion published in advance and a banner
-announcing an offer that hasn't begun.
-
-**One rule the website can't apply.** The app also requires the user's own storefront
-price to be strictly below their currency's baseline; a web page knows neither the
-visitor's storefront nor their price. So the banner stops at "OffBook Pro is on offer —
-normally £4.99. Your store shows today's price." Naming a discount here would promise one
-to visitors whose storefront isn't giving it. Keep the wording at that altitude if you
-edit it.
-
-Whatever sits in `baseline_prices` is what this page tells the public your regular price
-is, so it needs to be right for reasons beyond the badge — see [PRICING.md](PRICING.md).
-`node tools/check-pricing.mjs` validates the document the way the apps read it, and
-`--expect GBP,USD,AUD,…` additionally fails when a storefront you sell in has no
-baseline — the omission that is otherwise invisible, because a missing currency just
-never badges.
+The Pro card quotes the **UK** price, `£4.99`, as plain text — the one figure on the
+site. It's the price you set yourself (the base storefront on the App Store), so it
+only changes when you change it. If you do, update the card in `pro.html` too.
 
 ---
 
@@ -144,7 +109,6 @@ never badges.
 Don't edit these casually — the apps read them live, with no release needed.
 
 - `announcements.json` — the in-app announcement banner. Guide: [ANNOUNCEMENTS.md](ANNOUNCEMENTS.md)
-- `pricing.json` — the limited-time-offer badge on the Pro paywall. Guide: [PRICING.md](PRICING.md)
 - `endpoints.json` — Gemini model list used for script import
 - `announcements.example.json` — reference sample, not served to anything
 
@@ -152,8 +116,8 @@ Don't edit these casually — the apps read them live, with no release needed.
 
 ## Checking a change before you push
 
-Serve the folder locally — opening the files directly with `file://` will block the
-`pricing.json` fetch:
+Serve the folder locally — opening the files directly with `file://` blocks the
+pages' JSON fetches:
 
 ```bash
 python3 -m http.server 8000
